@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Shelf — Mystery, Thriller &amp; Crime Library</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#15131A;
+    --ink-2:#1E1A24;
+    --ink-3:#28232F;
+    --paper:#F2EDE4;
+    --blood:#9C2B2B;
+    --blood-bright:#C8453F;
+    --teal:#3E6E64;
+    --gray:#938C8F;
+    --line: rgba(242,237,228,0.12);
+    --serif: 'Fraunces', serif;
+    --sans: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--sans);
+    min-height:100vh;
+  }
+  a{ color:inherit; }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 28px;
+    background:rgba(21,19,26,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .brand .mark{ font-family:var(--serif); font-weight:700; font-size:1.5rem; letter-spacing:-0.01em; }
+  .brand .sub{ font-family:var(--mono); font-size:0.66rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--gray); }
+  .topbar-actions{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .search-wrap{ position:relative; }
+  .search-wrap input{
+    background:var(--ink-2); border:1px solid var(--line); color:var(--paper);
+    font-family:var(--sans); font-size:0.85rem;
+    padding:8px 14px 8px 32px; border-radius:20px; width:190px;
+    transition: width .25s ease, border-color .2s ease;
+  }
+  .search-wrap input:focus{ outline:none; border-color:var(--blood-bright); width:240px; box-shadow:none; }
+  .search-wrap svg{ position:absolute; left:11px; top:50%; transform:translateY(-50%); width:14px; height:14px; opacity:0.5; }
+  .progress-pill{
+    font-family:var(--mono); font-size:0.68rem; color:var(--gray);
+    border:1px solid var(--line); padding:6px 12px; border-radius:20px; white-space:nowrap;
+  }
+
+  /* ---------- Layout ---------- */
+  .app-row{ min-height: calc(100vh - 65px - 64px); }
+
+  .shelf{
+    border-right:1px solid var(--line);
+    padding:22px 0 40px 0;
+    background: linear-gradient(180deg, var(--ink-2), var(--ink));
+    height: 100%;
+  }
+  .shelf-label{
+    font-family:var(--mono); font-size:0.66rem; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--gray); padding:0 22px 14px 22px;
+  }
+  .shelf-list{ list-style:none; margin:0; padding:0; }
+  .spine{
+    display:flex; align-items:center; gap:14px;
+    padding:13px 22px; cursor:pointer;
+    border-left:3px solid transparent;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .spine:hover{ background:rgba(242,237,228,0.04); }
+  .spine.active{ background:rgba(156,43,43,0.14); border-left-color:var(--blood-bright); }
+  .spine-index{ font-family:var(--mono); font-size:0.72rem; color:var(--gray); width:20px; flex-shrink:0; }
+  .spine.active .spine-index{ color:var(--blood-bright); }
+  .spine-title{ font-family:var(--serif); font-weight:500; font-size:0.96rem; line-height:1.25; color:var(--paper); }
+  .spine.active .spine-title{ color:var(--blood-bright); }
+  .spine-author{ font-family:var(--sans); font-size:0.73rem; color:var(--gray); margin-top:2px; }
+  .no-results{ padding:20px 22px; color:var(--gray); font-size:0.85rem; font-style:italic; }
+
+  /* ---------- Reading pane ---------- */
+  .reading-pane{ padding: 56px 56px 90px 56px; max-width: 760px; }
+  @media (max-width: 767px){ .reading-pane{ padding: 32px 18px 70px 18px; } }
+
+  .book-eyebrow{
+    font-family:var(--mono); font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--teal); margin-bottom:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+  }
+  .book-eyebrow .dot{ width:5px; height:5px; border-radius:50%; background:var(--teal); }
+  .book-title{
+    font-family:var(--serif); font-weight:700; font-size:2.5rem; line-height:1.08;
+    letter-spacing:-0.01em; margin:0 0 10px 0; color:var(--paper);
+  }
+  .book-meta{
+    display:flex; gap:18px; flex-wrap:wrap; align-items:baseline;
+    font-family:var(--sans); color:var(--gray); font-size:0.9rem; margin-bottom:18px;
+    border-bottom:1px solid var(--line); padding-bottom:22px;
+  }
+  .book-meta strong{ color:var(--paper); font-weight:500; }
+  .book-premise{
+    font-family:var(--serif); font-style:italic; font-weight:500; font-size:1.18rem; line-height:1.5;
+    color:var(--blood-bright); margin:0 0 30px 0;
+  }
+  .book-summary{ font-family:var(--serif); font-weight:300; font-size:1.1rem; line-height:1.75; color: rgba(242,237,228,0.92); }
+  .book-summary p{ margin:0 0 20px 0; }
+  .book-summary p:first-of-type::first-letter{
+    font-family:var(--serif); font-weight:600; font-size:3.1rem; line-height:0.8;
+    float:left; padding-right:10px; padding-top:6px; color:var(--blood-bright);
+  }
+  .pane-nav{ display:flex; justify-content:space-between; gap:12px; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); }
+  .pane-nav button{
+    background:none; border:1px solid var(--line); color:var(--paper);
+    font-family:var(--mono); font-size:0.72rem; letter-spacing:0.04em;
+    padding:10px 14px; border-radius:6px; cursor:pointer;
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .pane-nav button:hover:not(:disabled){ border-color:var(--blood-bright); color:var(--blood-bright); }
+  .pane-nav button:disabled{ opacity:0.3; cursor:default; }
+
+  .welcome{ padding: 70px 56px; max-width:620px; }
+  .welcome .kicker{ font-family:var(--mono); font-size:0.7rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--teal); margin-bottom:18px; }
+  .welcome h1{ font-family:var(--serif); font-weight:600; font-size:2.3rem; line-height:1.15; margin:0 0 18px 0; }
+  .welcome p{ font-family:var(--sans); color:var(--gray); font-size:1rem; line-height:1.7; margin-bottom:8px; }
+  .welcome .hint{ margin-top:32px; font-family:var(--mono); font-size:0.76rem; color:var(--blood-bright); }
+
+  /* ---------- Footer ---------- */
+  .site-footer{
+    border-top:1px solid var(--line);
+    background:var(--ink-2);
+    padding:22px 28px;
+    font-family:var(--sans);
+    font-size:0.85rem;
+    color:var(--gray);
+    text-align:center;
+  }
+  .site-footer a{ color:var(--blood-bright); text-decoration:none; }
+  .site-footer a:hover{ text-decoration:underline; }
+
+  .shelf::-webkit-scrollbar{ width:6px; }
+  .shelf::-webkit-scrollbar-thumb{ background:var(--ink-3); border-radius:3px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">The Shelf</span>
+    <span class="sub">Gold Fundamentals e-library · Mystery, Thriller &amp; Crime</span>
+  </div>
+  <div class="topbar-actions">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="searchInput" class="form-control" placeholder="Search title or author…" autocomplete="off">
+    </div>
+    <div class="progress-pill" id="countPill">10 titles</div>
+  </div>
+</header>
+
+<div class="container-fluid p-0">
+  <div class="row g-0 app-row">
+    <nav class="col-12 col-md-4 col-lg-3 shelf">
+      <div class="shelf-label">Mystery, Thriller &amp; Crime</div>
+      <ul class="shelf-list" id="shelfList"></ul>
+    </nav>
+
+    <main class="col-12 col-md-8 col-lg-9">
+      <div class="reading-pane" id="readingPane"></div>
+    </main>
+  </div>
+</div>
+
+<footer class="site-footer">
+  Created by Lona Smith in the Republic of South Africa. <a href="mailto:lonasmithhq@gmail.com">lonasmithhq@gmail.com</a>
+</footer>
+
+<script>
+const books = [
+{
+  id: 52, title: "Gone Girl", author: "Gillian Flynn", year: 2012,
+  premise: "A wife's disappearance unravels a marriage built on deception and rage.",
+  summary: `Gillian Flynn's "Gone Girl" opens on the morning Nick Dunne returns home to find his wife Amy missing, the living room disturbed, and his own behavior in the following hours and days beginning to look less like grief and more like guilt. The novel alternates between Nick's present-day account of the investigation closing in around him and Amy's diary entries from the years leading up to her disappearance, two narratives that initially seem to confirm each other before the book's structure starts pulling them apart in ways that force the reader to question which version, if either, can be trusted.
+
+Flynn structures the novel around an escalating series of revelations rather than a single twist, using the unreliable-narrator device not as a gimmick but as the book's actual subject matter: the gap between the curated self a marriage presents to the world and the resentments accumulating underneath it. Nick's chapters paint a portrait of a marriage gone quietly wrong, economic anxiety, a move from New York back to Missouri, and a sense of mutual disappointment, while Amy's diary entries chart what looks like a slow erosion of affection into something closer to fear. The novel's structural midpoint detonates this setup entirely, recontextualizing nearly everything the reader has been told up to that point.
+
+A significant thread running through the book is its satire of media spectacle around missing-persons cases, with cable news anchors, true-crime opportunists, and public opinion turning Nick into a folk villain based on circumstantial behavior, performative grief judged for not looking performative enough, an inappropriate smile caught on camera, well before any actual evidence implicates him. Flynn uses this to examine how thin the line is between innocence and the appearance of guilt when a marriage's private texture is exposed to public narrative-building.
+
+The novel is equally interested in Amy as a character study in calculated self-presentation, examining the psychological toll, and the strange power, of constructing a persona precisely tuned to what a partner or an audience wants to see. Her sections develop a sustained meditation on performed femininity and the resentment that can build when that performance goes consistently unrewarded or unacknowledged, themes Flynn renders with a controlled, often darkly funny prose voice that refuses to let either Nick or Amy become simply sympathetic or simply villainous.
+
+The book's back half escalates into a more conventional thriller register, involving a manhunt, an unlikely accomplice, and a confrontation that forces both Nick and Amy to recalibrate what they actually want from each other once the truth is in the open. Flynn resists the genre's usual appetite for resolution; the novel's ending is less a solution than a chilling equilibrium, two people who understand each other with unusual clarity choosing to stay locked in a relationship neither can fully escape, precisely because each now knows exactly what the other is capable of.
+
+"Gone Girl" became a defining text of the modern psychological thriller boom partly because of this refusal to resolve cleanly, and partly because of its dual unreliable narration, which has since been widely imitated. Its lasting effect on the genre lies less in its twist, by now a widely known cultural reference point, than in its insistence that the scariest unknown in a marriage isn't a stranger's violence but how little either partner may actually know about who they married.`
+},
+{
+  id: 53, title: "The Girl with the Dragon Tattoo", author: "Stieg Larsson", year: 2005,
+  premise: "A journalist and a hacker uncover a family's dark secrets in Sweden.",
+  summary: `Stieg Larsson's "The Girl with the Dragon Tattoo," the first volume of the Millennium trilogy, opens with disgraced financial journalist Mikael Blomkvist accepting a commission from aging industrialist Henrik Vanger to investigate the decades-old disappearance of his niece, Harriet, a case the family and police have long since abandoned as unsolvable. What begins as what Vanger frames as essentially a paid hobby for an exiled, professionally humiliated journalist becomes a methodical excavation of a wealthy family's accumulated secrets, stretching back generations and entangled with Sweden's twentieth-century political history.
+
+Running in parallel is the introduction of Lisbeth Salander, a brilliant but deeply guarded researcher and hacker working for the security firm that vetted Blomkvist for the Vanger family, whose own storyline initially seems unconnected to the central investigation. Larsson devotes substantial space to Salander's character independent of the main plot, including a sustained and unflinching account of the abuse and institutional failures she has endured, before bringing her skills and Blomkvist's investigative persistence together as the novel's two halves converge on the Vanger case.
+
+The investigation itself unfolds with a methodical, almost procedural rhythm, Blomkvist working through old photographs, police records, and a private cipher of biblical references Harriet left behind before she vanished, gradually piecing together a pattern that points toward a hidden history of violence within the extended Vanger family that has been systematically covered up for decades. Larsson, who worked for years as an investigative journalist himself before turning to fiction, brings a journalist's patience to the unraveling, letting the case develop through document review and interview rather than action-driven set pieces, at least until its final stretch.
+
+A central theme running through the novel, made explicit in its original Swedish title, which translates roughly to "Men Who Hate Women," is institutional and familial complicity in violence against women, with the Vanger family's accumulated secrets eventually revealing a pattern of abuse hidden for generations behind respectability, wealth, and the assumption that prominent families don't harbor such things. Salander's own backstory, including her history with Sweden's guardianship system and a deeply abusive legal guardian introduced over the course of the novel, runs as a thematic counterpoint, illustrating how institutions meant to protect vulnerable people can instead become additional sites of exploitation.
+
+The novel's resolution brings Blomkvist's investigative persistence and Salander's technical and personal resourcefulness together in a sequence that shifts the book's register from slow-burn procedural to genuinely dangerous confrontation, with Salander emerging as the novel's most memorable creation: fiercely self-reliant, morally exacting in her own private code even when operating outside the law, and resistant to easy categorization as either victim or hero.
+
+"The Girl with the Dragon Tattoo" became an international publishing phenomenon following Larsson's death shortly before its release, helping to popularize Scandinavian crime fiction, or "Nordic noir," for English-language readers, with its combination of procedural patience, social critique of institutional misogyny, and a genuinely unconventional protagonist in Salander setting a template that influenced a generation of subsequent thrillers in the genre.`
+},
+{
+  id: 54, title: "The Silent Patient", author: "Alex Michaelides", year: 2019,
+  premise: "A psychotherapist becomes obsessed with the case of a woman who won't speak.",
+  summary: `Alex Michaelides' "The Silent Patient" centers on Alicia Berenson, a successful painter who shot her husband Gabriel five times and has not spoken a single word since, and Theo Faber, a psychotherapist who maneuvers his way into a job at the secure psychiatric facility where she's confined, specifically so he can take on her case and attempt to break through the silence that has confounded every clinician who has tried before him. The novel structures itself as Theo's first-person account of his sessions with Alicia, interspersed with excerpts from Alicia's own diary in the period leading up to the murder, a dual-narrative device that gives readers access to two competing versions of events that the novel slowly reveals don't align as neatly as they first appear to.
+
+Michaelides, who worked for a period in a high-security psychiatric unit before becoming a novelist, grounds the clinical sections of the book in a reasonably detailed depiction of psychotherapeutic technique and institutional politics, including Theo's professional rivalries with colleagues skeptical of his methods, and his own personal motivations for taking the case, which the novel gradually reveals run considerably deeper, and stranger, than ordinary professional ambition.
+
+The diary sections build a portrait of Alicia's marriage to Gabriel in the months before the shooting, depicting what appears to be domestic strain compounded by surveillance, paranoia, and a series of unsettling incidents that leave Alicia, and the reader, uncertain whether she's perceiving a genuine threat or unraveling psychologically. Michaelides uses this ambiguity carefully, withholding enough information from both narrative strands that the eventual explanation requires a near-total recontextualization of material the reader has already processed as straightforward.
+
+A significant structural device is Theo's own backstory, including his troubled childhood and an account of his marriage to his wife Kathy, woven through the present-day therapy sessions in a way that initially reads as simple characterization but is gradually revealed to carry direct, load-bearing weight in the novel's central mystery. Michaelides plants this material early enough, and embeds it deeply enough in seemingly incidental detail, that the novel's twist functions less as an arbitrary reveal than as the culmination of clues that were technically visible throughout, a structural ambition explicitly modeled on classic unreliable-narrator mystery construction.
+
+The novel also engages with themes of obsession and the porous boundary between therapeutic care and personal fixation, examining how Theo's professional framing of his interest in Alicia's case masks motivations that are considerably more personal and considerably less ethical than the therapeutic relationship is supposed to allow, a tension the book uses to interrogate the power asymmetry inherent in any relationship between a clinician and a patient who cannot, or will not, advocate for herself.
+
+"The Silent Patient" became one of the best-selling debut thrillers of its publication year, part of a broader resurgence of interest in psychological thrillers built around unreliable narration and therapy-adjacent settings. Its lasting appeal lies in the precision of its construction: a novel that rewards close, suspicious reading and that, upon a second pass, reveals its central deception was assembled in plain sight rather than pulled from nowhere at the final page.`
+},
+{
+  id: 55, title: "Big Little Lies", author: "Liane Moriarty", year: 2014,
+  premise: "Suburban secrets and a school fundraiser spiral toward a shocking death.",
+  summary: `Liane Moriarty's "Big Little Lies" opens with the aftermath already in motion: a parent has died at a school fundraising trivia night in the wealthy coastal community of Pirriwee, and the novel works backward and forward simultaneously, alternating chapters of the months leading up to the event with brief, tantalizingly vague choral interjections from other parents being interviewed by police after the fact, who clearly know what happened but whose comments are deliberately withheld from full context until the novel's climax.
+
+The narrative centers on three women whose lives become entangled through their children's kindergarten class: Madeline, a sharp-tongued, fiercely loyal mother nursing old resentments toward her ex-husband and his calmer second wife; Celeste, a strikingly beautiful former lawyer whose seemingly perfect marriage conceals an escalating pattern of domestic abuse she has not fully admitted to herself; and Jane, a young single mother newly arrived in town, guarded about her son's paternity and quietly carrying trauma from an assault years earlier that the novel reveals gradually and with considerable care.
+
+Moriarty uses the ordinary social terrain of school-gate politics, parent WhatsApp groups, birthday party invitations, and PTA fundraising committees, as the surface texture beneath which the novel's actual stakes operate, examining how a community's outward performance of harmonious, photogenic parenting can coexist with significant private suffering that goes largely unspoken because there's no socially sanctioned space to voice it. The bullying allegation that opens the book, involving the three women's children, escalates into a wider conflict that exposes fault lines among the broader parent community, who increasingly split into factions less over the children's dispute itself than over the women's reputations and social standing.
+
+A central thread concerns Celeste's marriage to Perry, rendered with careful psychological specificity rather than melodrama, tracking the cycles of charm, violence, and reconciliation that keep her bound to the relationship despite clear awareness, at some level, that the pattern is dangerous and likely to escalate. Moriarty resists rendering Celeste's situation as simply explainable to outside observers, instead capturing the genuine difficulty of recognizing and acting on abuse from inside a relationship that, from the outside, looks enviable.
+
+The novel builds toward the trivia night with mounting dramatic irony, since the reader knows from the opening pages that someone will die there but not who, or how, or why, a structural choice that transforms ordinary scenes of social friction into scenes charged with anticipation. The eventual revelation reframes the entire community's casual cruelty and protective instincts in a different light, particularly regarding which secrets the women ultimately choose to protect each other over, even at real personal cost.
+
+"Big Little Lies" distinguished itself within the broader domestic suspense boom of the 2010s by pairing genre tension with a sustained, socially attentive interest in female friendship, class anxiety, and the specific psychological mechanics of domestic abuse, offering a thriller structure in service of a more grounded examination of how women navigate, conceal, and occasionally protect each other from danger hiding in plain sight within their own community.`
+},
+{
+  id: 56, title: "The Girl on the Train", author: "Paula Hawkins", year: 2015,
+  premise: "An unreliable witness becomes entangled in a disappearance she may have seen.",
+  summary: `Paula Hawkins' "The Girl on the Train" follows Rachel Watson, a woman whose life has unraveled into alcoholism and unemployment following her divorce, who continues riding the same commuter train past her old house each day, partly out of habit and partly to maintain the fiction, for the benefit of her former roommate, that she still has a job to go to. From the train, she's developed a habit of watching a particular couple a few doors down from her old home, constructing an idealized narrative about their seemingly happy marriage, until one day she witnesses something troubling through the window and, shortly afterward, the wife, Megan, is reported missing.
+
+The novel structures itself around three alternating female narrators, Rachel; Anna, who is now married to Rachel's ex-husband and living in Rachel's former house; and Megan herself, in chapters set in the months before her disappearance, with timestamps that initially seem straightforward but that Hawkins uses to gradually disorient the reader's sense of when events are actually occurring relative to each other.
+
+Rachel's unreliability is the novel's central structural device, but unlike many unreliable narrators whose distortions are primarily strategic or deceptive, Rachel's unreliability stems from genuine memory gaps caused by blackout drinking, meaning she herself doesn't fully know what she witnessed or did on the night in question, and spends much of the novel trying to reconstruct fragments of her own memory with the same uncertainty the reader experiences. Hawkins uses this device to interrogate how readily a woman struggling visibly with addiction and personal crisis gets dismissed, by police and by other characters, as an unreliable or even suspect witness, regardless of what she may have actually seen.
+
+Megan's chapters reveal a woman whose outwardly contented suburban marriage conceals private grief and restlessness connected to a past trauma she has never resolved, complicating the idealized version of her relationship that Rachel had constructed from the train window and underscoring one of the novel's recurring themes: the unreliability not just of Rachel's memory but of any outside observer's assumptions about a stranger's apparently happy life.
+
+The investigation into Megan's disappearance gradually implicates several men in her life, including her husband Scott and a former therapist, with the novel deploying classic misdirection by allowing Rachel's increasingly desperate, alcohol-clouded insertions of herself into the investigation to make her appear suspicious to both the police and the reader, even as she becomes convinced she may hold the key to what actually happened.
+
+The novel's resolution ties Rachel's fragmented memories back together with Anna's and Megan's perspectives, revealing a pattern of violence that had been operating in plain sight, masked by the same assumptions about respectable suburban domesticity that made Rachel's drunken, irregular behavior seem like the more obvious red flag throughout the investigation.
+
+"The Girl on the Train" became one of the defining commercial successes of the mid-2010s domestic suspense wave, frequently discussed alongside "Gone Girl" for its use of an unreliable female narrator, though Hawkins' specific innovation lies in grounding that unreliability in addiction and memory loss rather than calculated deception, producing a more sympathetic, if no less suspenseful, study of how thoroughly a woman in crisis can be discounted by the people meant to take her seriously.`
+},
+{
+  id: 57, title: "In the Woods", author: "Tana French", year: 2007,
+  premise: "A detective investigates a murder eerily similar to his own unresolved childhood trauma.",
+  summary: `Tana French's "In the Woods" introduces Dublin Murder Squad detective Rob Ryan, who as a twelve-year-old boy was found wandering out of a wooded area near his childhood home, blood-soaked and with no memory of what happened, after he and two friends went missing in those same woods; the friends were never found. Two decades later, under a changed name and with his past largely unknown to colleagues, Ryan is assigned to investigate the murder of a young girl whose body is discovered in the same patch of woods, forcing him to confront a trauma he has spent his adult life avoiding while simultaneously trying to solve a case that may be connected to his own buried history.
+
+French structures the novel as a slow-burn psychological procedural, told in Ryan's first-person voice, that initially appears to be building toward parallel resolutions, the present-day murder and the decades-old disappearance, before deliberately and provocatively declining to resolve one of those threads with the same completeness as the other, a choice that proved divisive among readers expecting conventional closure but that French has discussed as an intentional reflection of how some traumas, and some cases, in life simply don't yield clean answers.
+
+The investigation itself is conducted alongside Ryan's partner, Cassie Maddox, and French invests heavily in the texture of their professional partnership, depicting an unusually close, non-romantic intimacy between the two detectives that the novel uses both as a source of genuine warmth amid grim material and as a relationship whose strain, as the investigation and Ryan's unraveling psychological state progress, becomes one of the book's most consequential losses.
+
+French is particularly attentive to the procedural texture of the investigation, interviews with the victim's family, the dynamics of the local community where the murder occurred, and the slow accumulation of evidence, while interspersing this with Ryan's increasingly intrusive memories and dissociative episodes connected to the childhood incident, blurring the line between his professional judgment and a psychological state that becomes progressively less stable and less trustworthy as a narrating perspective, an unreliability the novel reveals gradually rather than announcing upfront.
+
+A central theme is the unreliability not just of Ryan's specific memories but of memory and self-narrative more broadly, with the novel suggesting that the stories people, including detectives trained to extract truth from witnesses, tell themselves about their own past are often just as constructed and motivated as the unreliable accounts they're professionally tasked with untangling in others.
+
+The murder investigation eventually identifies a culprit, but French withholds the corresponding resolution to Ryan's own childhood case, a structural decision that functions thematically rather than as an oversight, underscoring the novel's broader argument that the closure detective fiction typically promises is itself something of a comforting fiction, one the genre's conventions usually paper over.
+
+"In the Woods" launched French's Dublin Murder Squad series and established her reputation for literary, psychologically dense crime fiction that prioritizes interior atmosphere and the instability of memory and identity over the tidy procedural satisfactions more typical of the genre, helping to establish a more literary strand within contemporary crime writing.`
+},
+{
+  id: 58, title: "The Da Vinci Code", author: "Dan Brown", year: 2003,
+  premise: "A symbologist races to decode a centuries-old religious conspiracy.",
+  summary: `Dan Brown's "The Da Vinci Code" opens with the murder of Jacques Saunière, curator of the Louvre, found dead in the museum's gallery having arranged his own body and a series of cryptic clues before dying, summoning Harvard symbologist Robert Langdon, in Paris for a lecture, into an investigation that draws him and cryptologist Sophie Neveu, Saunière's estranged granddaughter, into a conspiracy involving secret religious societies, the historical Knights Templar, and a centuries-old dispute over the true nature of the Holy Grail.
+
+The novel unfolds as an extended chase across European landmarks, the Louvre, a Swiss bank, an English country estate, Westminster Abbey, structured around a series of puzzles, anagrams, and historical riddles that Langdon and Neveu must decode under pursuit from both the official police investigation, led by a captain convinced Langdon is the killer, and a shadowy church-affiliated assassin working on behalf of a faction trying to suppress the secret Saunière died protecting.
+
+Brown builds the novel's central intellectual hook around a reinterpretation of Christian history and iconography, most famously a reading of Leonardo da Vinci's "The Last Supper" that proposes the figure traditionally identified as the apostle John is actually Mary Magdalene, woven into a broader theory that Magdalene was Jesus's wife and the mother of a bloodline protected for centuries by a secret society called the Priory of Sion, working in opposition to factions within the Catholic Church determined to keep this lineage hidden. The novel presents this material with a confident, expository momentum, frequently pausing the plot for extended lectures on symbology, art history, and alternative biblical scholarship delivered through Langdon's didactic dialogue.
+
+A significant antagonist thread involves Silas, an albino monk and member of a real conservative Catholic organization that Brown fictionalizes for dramatic purposes, whose violent pursuit of the conspiracy's secrets is framed by his own genuine, if severely misguided, religious devotion, giving the novel's action sequences a recurring undercurrent of fanaticism rather than simple mercenary villainy.
+
+The novel's reception was sharply divided: it became one of the best-selling novels of the decade and introduced an enormous mainstream audience to puzzle-driven, art-historical thriller plotting, while simultaneously drawing significant criticism, including formal objections from religious institutions and historians, for presenting speculative and in some cases factually disputed claims about Christian history and church documents within a framework that blurred the line between the novel's fictional plot and its appropriated historical material.
+
+Structurally, Brown's chapters are notably short, frequently ending on cliffhangers that propel the reader forward at a rapid pace, a pacing technique that became closely associated with his work and influenced a wave of subsequent puzzle-thrillers built around historical conspiracy and rapid-fire revelation.
+
+"The Da Vinci Code" remains most significant not for its prose style, which was widely critiqued even by readers who enjoyed the book, but for demonstrating the commercial scale achievable by a thriller built entirely around the promise of hidden historical knowledge, cementing the "smart thriller" subgenre, blending real art, architecture, and history with speculative conspiracy, as a durable commercial category in popular fiction.`
+},
+{
+  id: 59, title: "Mystic River", author: "Dennis Lehane", year: 2001,
+  premise: "Childhood trauma resurfaces when a murder shatters a tight-knit Boston neighborhood.",
+  summary: `Dennis Lehane's "Mystic River" opens with a childhood incident that will shadow the rest of the novel: three boys playing in a working-class Boston neighborhood are approached by two men posing as police officers, and one of the boys, Dave Boyle, is taken and held captive for several days before escaping, an experience that leaves him permanently altered while his two friends, Jimmy Marcus and Sean Devine, carry their own quieter guilt for the random chance that determined which of them was taken.
+
+Twenty-five years later, the three men's lives have diverged: Jimmy runs a corner store and has a history of his own youthful criminal involvement; Sean has become a state police detective; and Dave has built a fragile, watchful adult life still defined by the trauma of his abduction, never fully discussed even with his own wife. The novel's present-day plot is triggered when Jimmy's nineteen-year-old daughter, Katie, is found murdered, and Sean is assigned to the case just as Dave, who was out the night of the murder under circumstances he can't adequately explain even to himself, becomes an obvious focus of suspicion for reasons that have more to do with the neighborhood's long memory of his childhood ordeal than with actual evidence.
+
+Lehane structures the novel as a slow convergence of these three men's lives back toward the unresolved damage of their shared childhood, with the murder investigation functioning as the engine that forces buried tensions and unspoken judgments, particularly Jimmy's complicated feelings toward Dave, and the neighborhood's broader tendency to treat trauma survivors with a mixture of pity and wary suspicion, back to the surface after decades of avoidance.
+
+A central theme of the novel is the way violence and trauma reproduce themselves across time and generations within a tightly bound community, with Lehane depicting the Boston neighborhood itself almost as a character, a place with its own code of loyalty, silence, and rough justice that operates parallel to, and sometimes in direct conflict with, the formal mechanisms of police investigation that Sean represents. Jimmy's own history of criminal involvement and his evident willingness to take matters into his own hands if the official investigation fails to deliver justice for his daughter becomes an increasingly dominant pressure on the novel's back half.
+
+Lehane builds toward a resolution that deliberately implicates the reader's own assumptions, having spent much of the novel inviting suspicion toward Dave based on his strange behavior and history, before revealing a sequence of events, and a final act of vigilante violence, that recontextualizes the neighborhood's instinct to judge him as both understandable and tragically, irreversibly wrong.
+
+"Mystic River" is frequently cited as a key text in establishing literary crime fiction's capacity to use a murder investigation as the structural spine for a deeper, more sustained meditation on class, masculinity, and the long half-life of childhood trauma within a specific, richly rendered working-class community, helping cement Lehane's reputation as a crime novelist whose plots are inseparable from a serious, often unflinching interest in how communities metabolize violence over time.`
+},
+{
+  id: 60, title: "The Thursday Murder Club", author: "Richard Osman", year: 2020,
+  premise: "Four retirees in a quiet village turn their cold-case hobby into real detective work.",
+  summary: `Richard Osman's "The Thursday Murder Club" introduces four residents of a tranquil English retirement village, Elizabeth, a former intelligence operative with a past she discusses only in carefully measured fragments; Joyce, a former nurse whose chatty, deceptively sharp diary entries provide much of the novel's narration; Ron, a retired union firebrand still spoiling for a fight; and Ibrahim, a retired psychiatrist with a meticulous analytical mind, who have formed a weekly club dedicated to reviewing cold case murder files for intellectual stimulation, until an actual murder occurs in their own community and gives them a live case to investigate.
+
+The murder victim is Tony Curran, a property developer with a history of disputes connected to the retirement village's land and to a local construction project, and the group's amateur investigation runs in parallel with, and occasionally in productive friction against, the official police inquiry led by a young, initially skeptical detective constable, Donna De Freitas, who gradually comes to respect, and rely on, the group's accumulated life experience, social access, and Elizabeth's particular set of unconventional skills and contacts.
+
+Osman, a television presenter and producer before turning to fiction, structures the novel with a light, frequently comic tone that nonetheless takes its central characters' inner lives seriously, particularly the undercurrent of mortality and diminishment that runs beneath the group's banter, including Elizabeth's care for her husband Stephen as his memory deteriorates, and Joyce's grief over the death of her own husband, rendered with a gentleness that distinguishes the novel from straightforwardly comic cozy mysteries.
+
+The investigation itself follows a relatively traditional cozy-mystery structure, interviews with suspects, gradually surfacing motives connected to old grudges and financial disputes, and a series of red herrings before the actual culprit is revealed, but Osman's specific innovation lies in deploying that structure through characters whose age, rather than being incidental, is integral to both the comedy and the investigative method: their access to seemingly unremarkable elderly witnesses others overlook, their freedom from professional constraints that bind the police, and their lifetime's accumulated network of contacts and life experience prove repeatedly more useful to solving the case than anyone, including the group themselves, initially expects.
+
+A recurring thematic throughline is the dignity and continued vitality available in old age, deliberately pushing back against narratives of elderly characters as passive or peripheral, with each member of the club bringing genuine, hard-won expertise, intelligence work, nursing, organizing, psychiatry, to bear on the investigation in ways that consistently outmaneuver younger characters who underestimate them.
+
+The novel's resolution ties the present-day murder back to historical grievances within the retirement community and the surrounding town, while leaving most of its core relationships, particularly the group's growing partnership with Detective Constable De Freitas, open for the sequels that followed.
+
+"The Thursday Murder Club" became a major commercial success and helped drive a broader resurgence of interest in the cozy mystery genre, distinguished by its specific combination of genuine investigative competence, warm character work, and an unusually honest, non-saccharine treatment of aging, illness, and loss alongside its lighter comic registers.`
+},
+{
+  id: 61, title: "Sharp Objects", author: "Gillian Flynn", year: 2006,
+  premise: "A journalist returns to her hometown to cover a murder and confront her own past.",
+  summary: `Gillian Flynn's debut novel "Sharp Objects" follows Camille Preaker, a Chicago newspaper reporter recently discharged from a psychiatric facility following a period of severe self-harm, who is sent by her editor back to her small Missouri hometown of Wind Gap to cover the murder of one young girl and the disappearance of another, an assignment that forces her back into her family home and into unresolved tension with her mother, Adora, and her much younger half-sister, Amma, whom Camille barely knows.
+
+The novel is narrated entirely in Camille's voice, and Flynn uses this perspective to slowly reveal, through fragments rather than direct exposition, the extent and specific nature of Camille's self-harm, which takes the form of words she has carved into her own skin over years, each one chosen with a precision that suggests a mind processing unbearable emotion through language when no other outlet was available. The investigation into the local murders proceeds as a fairly conventional small-town crime plot on its surface, but Flynn consistently subordinates the whodunit mechanics to a slower, more psychologically interior excavation of Camille's own family history and the specific dynamics that produced her self-destructive patterns.
+
+A central and increasingly unsettling presence in the novel is Adora, Camille's mother, whose performance of genteel Southern maternal devotion conceals what the novel gradually reveals to be a deeply disturbing pattern of behavior toward her children, one that the book connects, with careful clinical specificity, to a recognized but still under-discussed form of caregiver abuse. Flynn builds the revelation of this pattern slowly, layering small, specific domestic details, Adora's intense need to nurse her children through illness, her evident discomfort whenever they're simply healthy, until the full shape of what has happened in the household becomes impossible to read any other way.
+
+Camille's half-sister Amma, meanwhile, presents publicly as a porcelain-doll image of childlike femininity while privately running with a more dangerous, manipulative social circle, and Flynn uses the contrast between Amma's two faces to extend the novel's broader interest in performed femininity, an interest that recurs more famously in Flynn's later novel "Gone Girl," examining how thoroughly young women in Wind Gap are taught to package themselves for approval, and what gets buried, sometimes violently, beneath that packaging.
+
+The murder investigation eventually intersects directly with the Preaker family's own pathologies, in a resolution that Flynn constructs to feel less like a twist for its own sake than an inevitable consequence of patterns the novel has been quietly documenting throughout, implicating the very domestic spaces, kitchens, bedrooms, family dinners, that crime fiction typically treats as places of safety outside the investigation's reach.
+
+"Sharp Objects" established several of the thematic and stylistic signatures that would define Flynn's subsequent, larger commercial successes: unflinching attention to female rage and self-destruction, a deep skepticism toward performed domestic harmony, and small-town settings whose surface gentility masks currents of genuinely disturbing violence, marking Flynn early on as a distinctive voice within the broader development of psychologically driven literary crime fiction.`
+}
+];
+
+let currentId = null;
+
+function renderShelf(filter = "") {
+  const list = document.getElementById('shelfList');
+  const q = filter.trim().toLowerCase();
+  const filtered = books.filter(b =>
+    b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)
+  );
+
+  document.getElementById('countPill').textContent =
+    filtered.length === books.length ? `${books.length} titles` : `${filtered.length} of ${books.length}`;
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<li class="no-results">No titles match your search.</li>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(b => `
+    <li class="spine ${b.id === currentId ? 'active' : ''}" data-id="${b.id}">
+      <span class="spine-index">${String(b.id).padStart(2,'0')}</span>
+      <span class="spine-text">
+        <div class="spine-title">${escapeHtml(b.title)}</div>
+        <div class="spine-author">${escapeHtml(b.author)}</div>
+      </span>
+    </li>
+  `).join('');
+
+  list.querySelectorAll('.spine').forEach(el => {
+    el.addEventListener('click', () => openBook(parseInt(el.dataset.id)));
+  });
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function openBook(id) {
+  currentId = id;
+  const book = books.find(b => b.id === id);
+  if (!book) return;
+
+  const idx = books.findIndex(b => b.id === id);
+  const prev = books[idx - 1];
+  const next = books[idx + 1];
+
+  const paragraphs = book.summary.trim().split(/\n\n+/).map(p => `<p>${escapeHtml(p)}</p>`).join('');
+
+  document.getElementById('readingPane').innerHTML = `
+    <div class="book-eyebrow"><span>No. ${book.id} on the shelf</span><span class="dot"></span><span>Mystery, Thriller &amp; Crime</span></div>
+    <h1 class="book-title">${escapeHtml(book.title)}</h1>
+    <div class="book-meta">
+      <span>by <strong>${escapeHtml(book.author)}</strong></span>
+      <span>·</span>
+      <span>${book.year}</span>
+    </div>
+    <p class="book-premise">${escapeHtml(book.premise)}</p>
+    <div class="book-summary">${paragraphs}</div>
+    <div class="pane-nav">
+      <button id="prevBtn" ${!prev ? 'disabled' : ''}>${prev ? '← ' + escapeHtml(prev.title) : '— start of shelf'}</button>
+      <button id="nextBtn" ${!next ? 'disabled' : ''}>${next ? escapeHtml(next.title) + ' →' : 'end of shelf —'}</button>
+    </div>
+  `;
+
+  if (prev) document.getElementById('prevBtn').addEventListener('click', () => openBook(prev.id));
+  if (next) document.getElementById('nextBtn').addEventListener('click', () => openBook(next.id));
+
+  renderShelf(document.getElementById('searchInput').value);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWelcome() {
+  document.getElementById('readingPane').innerHTML = `
+    <div class="welcome">
+      <div class="kicker">The Shelf — 10 titles</div>
+      <h1>Pull a book off the shelf.</h1>
+      <p>Ten essential mystery, thriller, and crime novels that have defined the genre since 2000, each with a full reading summary.</p>
+      <p>Browse the shelf on the left, or search by title or author above.</p>
+      <div class="hint">→ start with No. 52, Gone Girl</div>
+    </div>
+  `;
+}
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  renderShelf(e.target.value);
+});
+
+renderShelf();
+renderWelcome();
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
